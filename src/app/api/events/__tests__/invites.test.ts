@@ -20,6 +20,7 @@ vi.mock("@/lib/auth", () => auth);
 import { POST as rsvp } from "../../e/[slug]/rsvp/route";
 import { DELETE as removeInvite } from "../[id]/invites/[inviteId]/route";
 import { POST as addInvites } from "../[id]/invites/route";
+import { PRIVACY_VERSION } from "@/lib/privacy-version";
 
 const wedding = buildFromTemplate("wedding");
 const json = (method: string, body?: unknown) =>
@@ -109,7 +110,9 @@ describe("guest list API", () => {
 
 describe("replying from a personal link", () => {
   const post = (body: unknown) =>
-    rsvp(json("POST", body), { params: Promise.resolve({ slug: "alex-sam" }) });
+    rsvp(json("POST", { privacyConsent: PRIVACY_VERSION, ...(body as object) }), {
+      params: Promise.resolve({ slug: "alex-sam" }),
+    });
 
   beforeEach(() => {
     prisma.event.findUnique.mockResolvedValue({
