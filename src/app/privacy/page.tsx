@@ -13,7 +13,9 @@ export default function PrivacyPage() {
         {PRIVACY_NOTICE.title}
       </h1>
       <p className="mt-2 text-sm text-stone-500">Version {PRIVACY_VERSION}</p>
-      <p className="mt-8 text-lg leading-8 text-stone-700">{PRIVACY_NOTICE.intro}</p>
+      <p className="mt-8 text-lg leading-8 text-stone-700">
+        {PRIVACY_NOTICE.intro}
+      </p>
       {PRIVACY_NOTICE.sections.map((s) => (
         <section key={s.heading} className="mt-8">
           <h2 className="text-xl font-semibold text-stone-900">{s.heading}</h2>

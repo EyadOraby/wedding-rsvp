@@ -60,10 +60,19 @@ describe("accounts", () => {
   });
 
   it("requires the current privacy notice at sign-up", () => {
-    const base = { name: "Eyad", email: "e@example.com", password: "long enough" };
+    const base = {
+      name: "Eyad",
+      email: "e@example.com",
+      password: "long enough",
+    };
     expect(signupSchema.safeParse(base).success).toBe(false);
-    expect(signupSchema.safeParse({ ...base, privacyConsent: "2000-01-01" }).success).toBe(false);
-    expect(signupSchema.safeParse({ ...base, privacyConsent: PRIVACY_VERSION }).success).toBe(true);
+    expect(
+      signupSchema.safeParse({ ...base, privacyConsent: "2000-01-01" }).success,
+    ).toBe(false);
+    expect(
+      signupSchema.safeParse({ ...base, privacyConsent: PRIVACY_VERSION })
+        .success,
+    ).toBe(true);
   });
 
   it("only redirects to same-site paths after login", () => {

@@ -10,7 +10,11 @@ type Section = { heading: string; text: string };
  * bump PRIVACY_VERSION in privacy-version.ts: every consent keeps the version
  * and a hash of the exact words that were shown.
  */
-export const PRIVACY_NOTICE: { title: string; intro: string; sections: Section[] } = {
+export const PRIVACY_NOTICE: {
+  title: string;
+  intro: string;
+  sections: Section[];
+} = {
   title: "Privacy notice",
   intro:
     "RSVP Studio lets hosts build event pages and collect replies. This notice explains what is kept, why, who sees it and what you can ask for.",

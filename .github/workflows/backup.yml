@@ -8,7 +8,7 @@ name: Nightly backup
 
 on:
   schedule:
-    - cron: '37 1 * * *' # 03:37 Cairo
+    - cron: "37 1 * * *" # 03:37 Cairo
   workflow_dispatch:
 
 permissions:
@@ -27,7 +27,7 @@ jobs:
         image: postgres:17
         env:
           POSTGRES_PASSWORD: restore-test-only
-        ports: ['5433:5432']
+        ports: ["5433:5432"]
         options: >-
           --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 20
     env:

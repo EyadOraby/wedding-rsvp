@@ -22,6 +22,11 @@ export async function DELETE(
   if (count === 0) {
     return NextResponse.json({ error: "Reply not found" }, { status: 404 });
   }
-  await audit({ actorId: auth.userId, action: "delete-reply", eventId: id, entityId: replyId });
+  await audit({
+    actorId: auth.userId,
+    action: "delete-reply",
+    eventId: id,
+    entityId: replyId,
+  });
   return NextResponse.json({ success: true });
 }

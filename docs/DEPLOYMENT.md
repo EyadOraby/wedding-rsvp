@@ -60,10 +60,10 @@ The **Nightly backup** workflow (`.github/workflows/backup.yml`) copies the data
 
 Turn it on once, in **Settings > Secrets and variables > Actions**:
 
-| Secret | Value |
-| --- | --- |
-| `BACKUP_DATABASE_URL` | Neon's direct connection string (the non-pooled one, same as `POSTGRES_URL_NON_POOLING`) |
-| `BACKUP_PASSPHRASE` | A long password (20+ characters) kept in a password manager; without it no copy can be opened |
+| Secret                | Value                                                                                         |
+| --------------------- | --------------------------------------------------------------------------------------------- |
+| `BACKUP_DATABASE_URL` | Neon's direct connection string (the non-pooled one, same as `POSTGRES_URL_NON_POOLING`)      |
+| `BACKUP_PASSPHRASE`   | A long password (20+ characters) kept in a password manager; without it no copy can be opened |
 
 Then **Actions > Nightly backup > Run workflow** and check the summary says "restored and checked".
 

@@ -21,6 +21,11 @@ export async function DELETE(
   if (count === 0) {
     return NextResponse.json({ error: "Guest not found" }, { status: 404 });
   }
-  await audit({ actorId: auth.userId, action: "delete-invite", eventId: id, entityId: inviteId });
+  await audit({
+    actorId: auth.userId,
+    action: "delete-invite",
+    eventId: id,
+    entityId: inviteId,
+  });
   return NextResponse.json({ success: true });
 }

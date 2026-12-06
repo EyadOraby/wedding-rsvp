@@ -42,7 +42,12 @@ export default async function EventDashboardPage({ params }: Params) {
   const { id } = await params;
   const user = await requireUserPage(`/dashboard/events/${id}`);
   const event = await getOwnedEvent(user.id, id);
-  if (event) await audit({ actorId: user.id, action: "view-replies", eventId: event.id });
+  if (event)
+    await audit({
+      actorId: user.id,
+      action: "view-replies",
+      eventId: event.id,
+    });
   if (!event) notFound();
 
   const replies = await prisma.reply.findMany({

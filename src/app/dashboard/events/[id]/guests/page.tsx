@@ -16,7 +16,8 @@ export default async function GuestListPage({ params }: Params) {
   const { id } = await params;
   const user = await requireUserPage(`/dashboard/events/${id}/guests`);
   const event = await getOwnedEvent(user.id, id);
-  if (event) await audit({ actorId: user.id, action: "view-guests", eventId: event.id });
+  if (event)
+    await audit({ actorId: user.id, action: "view-guests", eventId: event.id });
   if (!event) notFound();
 
   const invites = await prisma.invite.findMany({

@@ -9,7 +9,11 @@ import { findInvite } from "@/lib/events/invites";
 import { newToken } from "@/lib/events/tokens";
 import { isHoneypotFilled } from "@/lib/honeypot";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
-import { CONSENT_REQUIRED, acceptsCurrentNotice, consentFields } from "@/lib/privacy";
+import {
+  CONSENT_REQUIRED,
+  acceptsCurrentNotice,
+  consentFields,
+} from "@/lib/privacy";
 
 const HOUR = 60 * 60 * 1000;
 
