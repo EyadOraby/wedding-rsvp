@@ -5,6 +5,7 @@ import { otherKey, visibleQuestions, type Answers } from "@/lib/events/answers";
 import type { EventContent, Question } from "@/lib/events/content";
 import { formatShortDate } from "@/lib/events/format";
 import { SectionTitle } from "./sections";
+import { PRIVACY_VERSION } from "@/lib/privacy-version";
 
 type Props = {
   title: string;
@@ -215,6 +216,7 @@ export function EventRsvpForm({
             email: form.get("email") ?? null,
             message: form.get("message"),
             website: form.get("website"),
+            privacyConsent: form.get("privacyConsent") ?? undefined,
             inviteToken: invite?.token,
             attending,
             guestCount: attending ? guestCount : 1,
@@ -396,6 +398,30 @@ export function EventRsvpForm({
               className="ev-input"
             />
           </div>
+
+          {!editToken && (
+            <label className="ev-muted flex items-start justify-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                name="privacyConsent"
+                value={PRIVACY_VERSION}
+                required
+                className="mt-0.5 h-4 w-4"
+              />
+              <span>
+                I have read and accept the{" "}
+                <a
+                  href="/privacy"
+                  target="_blank"
+                  rel="noopener"
+                  className="underline underline-offset-2"
+                >
+                  privacy notice
+                </a>
+                .
+              </span>
+            </label>
+          )}
 
           {status === "error" && error && (
             <p role="alert" className="text-center text-sm text-red-600">

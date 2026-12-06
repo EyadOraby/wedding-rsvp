@@ -1,0 +1,98 @@
+name: Nightly backup
+
+# An encrypted copy of RSVP Studio's database, kept on GitHub (off Neon), and a test restore of
+# every copy. It needs two repository secrets (Settings > Secrets and variables > Actions):
+#   BACKUP_DATABASE_URL  Neon's direct (non-pooled) connection string
+#   BACKUP_PASSPHRASE    a long password Eyad keeps safe; without it the copies cannot be opened
+# Until both exist, the job says so and stops without failing. Restore steps: docs/BACKUPS.md.
+
+on:
+  schedule:
+    - cron: '37 1 * * *' # 03:37 Cairo
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      restore-test:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: restore-test-only
+        ports: ['5433:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: Check the secrets
+        id: ready
+        run: |
+          if [ -z "$BACKUP_DATABASE_URL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::warning::Backup skipped: add the BACKUP_DATABASE_URL and BACKUP_PASSPHRASE secrets."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          elif [ ${#BACKUP_PASSPHRASE} -lt 20 ]; then
+            echo "::error::BACKUP_PASSPHRASE must be at least 20 characters."
+            exit 1
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install the PostgreSQL 17 client
+        if: steps.ready.outputs.ok == 'true'
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-17
+          echo "/usr/lib/postgresql/17/bin" >> "$GITHUB_PATH"
+
+      - name: Dump and encrypt
+        if: steps.ready.outputs.ok == 'true'
+        run: |
+          set -euo pipefail
+          umask 077
+          stamp=$(date -u +%Y-%m-%dT%H%MZ)
+          echo "STAMP=$stamp" >> "$GITHUB_ENV"
+          mkdir -p out
+          # The plain dump never touches disk: it goes straight into AES-256 encryption.
+          pg_dump --format=custom --no-owner --no-privileges "$BACKUP_DATABASE_URL" \
+            | gpg --batch --yes --quiet --symmetric --cipher-algo AES256 --s2k-digest-algo SHA512 --s2k-count 65011712 \
+                  --passphrase-fd 3 3<<<"$BACKUP_PASSPHRASE" -o "out/rsvp-studio-$stamp.dump.gpg"
+          sha256sum "out/rsvp-studio-$stamp.dump.gpg" > "out/rsvp-studio-$stamp.sha256"
+          ls -l out
+
+      - name: Test the restore
+        if: steps.ready.outputs.ok == 'true'
+        env:
+          PGPASSWORD: restore-test-only
+        run: |
+          set -euo pipefail
+          umask 077
+          gpg --batch --quiet --decrypt --passphrase-fd 3 3<<<"$BACKUP_PASSPHRASE" "out/rsvp-studio-$STAMP.dump.gpg" \
+            | pg_restore --no-owner --no-privileges -h localhost -p 5433 -U postgres -d postgres
+          q() { psql -h localhost -p 5433 -U postgres -d postgres -tAc "$1"; }
+          tables=$(q "select count(*) from information_schema.tables where table_schema = 'public'")
+          users=$(q 'select count(*) from public."User"')
+          orders=$(q 'select count(*) from public."Reply"')
+          echo "Restored: $tables tables, $users users, $orders replies"
+          [ "$tables" -ge 4 ] || { echo "::error::The restored copy has too few tables."; exit 1; }
+          echo "### Backup $STAMP: restored and checked ($tables tables, $users users, $orders replies)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the encrypted copy
+        if: steps.ready.outputs.ok == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: rsvp-studio-backup-${{ env.STAMP }}
+          path: out/
+          retention-days: 90
+          if-no-files-found: error

@@ -9,6 +9,7 @@ import { findInvite } from "@/lib/events/invites";
 import { newToken } from "@/lib/events/tokens";
 import { isHoneypotFilled } from "@/lib/honeypot";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
+import { CONSENT_REQUIRED, acceptsCurrentNotice, consentFields } from "@/lib/privacy";
 
 const HOUR = 60 * 60 * 1000;
 
@@ -66,6 +67,14 @@ export async function POST(
     return NextResponse.json({ success: true }, { status: 201 });
   }
 
+  const consent = (body as { privacyConsent?: unknown } | null)?.privacyConsent;
+  if (!acceptsCurrentNotice(consent)) {
+    return NextResponse.json(
+      { error: CONSENT_REQUIRED, field: "privacyConsent" },
+      { status: 400 },
+    );
+  }
+
   const result = validateReply(content, body);
   if (!result.ok) {
     return NextResponse.json(
@@ -93,6 +102,7 @@ export async function POST(
       ...result.data,
       editToken,
       inviteId: invite?.id,
+      ...consentFields(),
     },
   });
 

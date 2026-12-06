@@ -15,6 +15,10 @@ model User {
   email        String   @unique
   name         String
   passwordHash String
+  /// The privacy notice accepted at sign-up (see src/lib/privacy.ts)
+  consentVersion String?
+  consentAt      DateTime?
+  consentHash    String?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
   events       Event[]
@@ -52,6 +56,10 @@ model Reply {
   /// Secret for the guest's private edit link
   editToken  String?
   /// The personal invitation this reply came from, if any
+  /// The privacy notice the guest accepted (see src/lib/privacy.ts)
+  consentVersion String?
+  consentAt      DateTime?
+  consentHash    String?
   inviteId   String?
   invite     Invite?  @relation(fields: [inviteId], references: [id], onDelete: SetNull)
   createdAt  DateTime @default(now())
@@ -77,4 +85,19 @@ model Invite {
 
   @@index([eventId])
   @@index([token])
+}
+
+/// Who viewed, exported or changed event data. Append-only; no foreign keys so
+/// entries outlive what they describe; ids and field names only, never values.
+model AuditEntry {
+  id       String   @id @default(cuid())
+  at       DateTime @default(now())
+  actorId  String
+  action   String
+  eventId  String?
+  entityId String?
+  fields   String?
+
+  @@index([eventId, at])
+  @@index([actorId, at])
 }

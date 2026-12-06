@@ -333,6 +333,9 @@ export default async function HomePage() {
         >
           Source on GitHub
         </a>
+        <a href="/privacy" className="hover:text-stone-900">
+          Privacy notice
+        </a>
       </footer>
     </div>
   );

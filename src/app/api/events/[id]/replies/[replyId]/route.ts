@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { requireUserApi } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { getOwnedEvent } from "@/lib/events/owner";
+import { audit } from "@/lib/audit";
 
 /** Removes one reply, e.g. a duplicate or a test entry. */
 export async function DELETE(
@@ -21,5 +22,6 @@ export async function DELETE(
   if (count === 0) {
     return NextResponse.json({ error: "Reply not found" }, { status: 404 });
   }
+  await audit({ actorId: auth.userId, action: "delete-reply", eventId: id, entityId: replyId });
   return NextResponse.json({ success: true });
 }

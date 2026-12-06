@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { safeNextPath, signupSchema } from "../accounts";
+import { PRIVACY_VERSION } from "../privacy-version";
 import { hashPassword, verifyPassword } from "../password";
 import { SignJWT } from "jose";
 import { signUserToken, verifyUserToken } from "../session";
@@ -53,8 +54,16 @@ describe("accounts", () => {
       name: " Eyad ",
       email: " Eyad@Example.COM ",
       password: "long enough",
+      privacyConsent: PRIVACY_VERSION,
     });
     expect(parsed).toMatchObject({ name: "Eyad", email: "eyad@example.com" });
+  });
+
+  it("requires the current privacy notice at sign-up", () => {
+    const base = { name: "Eyad", email: "e@example.com", password: "long enough" };
+    expect(signupSchema.safeParse(base).success).toBe(false);
+    expect(signupSchema.safeParse({ ...base, privacyConsent: "2000-01-01" }).success).toBe(false);
+    expect(signupSchema.safeParse({ ...base, privacyConsent: PRIVACY_VERSION }).success).toBe(true);
   });
 
   it("only redirects to same-site paths after login", () => {
