@@ -14,6 +14,7 @@ import { prisma } from "@/lib/db";
 import { formatShortDate, isPastDeadline } from "@/lib/events/format";
 import { getOwnedEvent } from "@/lib/events/owner";
 import { answersOf, computeStats } from "@/lib/events/stats";
+import { audit } from "@/lib/audit";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -41,6 +42,12 @@ export default async function EventDashboardPage({ params }: Params) {
   const { id } = await params;
   const user = await requireUserPage(`/dashboard/events/${id}`);
   const event = await getOwnedEvent(user.id, id);
+  if (event)
+    await audit({
+      actorId: user.id,
+      action: "view-replies",
+      eventId: event.id,
+    });
   if (!event) notFound();
 
   const replies = await prisma.reply.findMany({

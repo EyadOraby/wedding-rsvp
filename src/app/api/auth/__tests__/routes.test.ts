@@ -11,6 +11,7 @@ vi.mock("@/lib/auth", () => auth);
 
 import { POST as login } from "../login/route";
 import { POST as signup } from "../signup/route";
+import { PRIVACY_VERSION } from "@/lib/privacy-version";
 
 function post(handler: (r: Request) => Promise<Response>, body: unknown) {
   return handler(
@@ -35,6 +36,7 @@ describe("POST /api/auth/signup", () => {
     name: "Eyad",
     email: "Eyad@Example.com",
     password: "long enough",
+    privacyConsent: PRIVACY_VERSION,
   };
 
   it("creates the account with a hashed password and signs in", async () => {
@@ -62,6 +64,29 @@ describe("POST /api/auth/signup", () => {
     expect(res.status).toBe(201);
     expect(prisma.user.create).not.toHaveBeenCalled();
     expect(auth.createUserSession).not.toHaveBeenCalled();
+  });
+
+  it("refuses a sign-up without the current privacy notice", async () => {
+    const { privacyConsent: _accepted, ...withoutConsent } = valid;
+    for (const body of [
+      withoutConsent,
+      { ...valid, privacyConsent: "2000-01-01" },
+    ]) {
+      const res = await post(signup, body);
+      expect(res.status).toBe(400);
+      expect(await res.json()).toMatchObject({ field: "privacyConsent" });
+    }
+    expect(prisma.user.create).not.toHaveBeenCalled();
+  });
+
+  it("stores the accepted notice with the account", async () => {
+    prisma.user.findUnique.mockResolvedValue(null);
+    prisma.user.create.mockResolvedValue({ id: "user_1" });
+    await post(signup, valid);
+    expect(prisma.user.create.mock.calls[0][0].data).toMatchObject({
+      consentVersion: PRIVACY_VERSION,
+      consentHash: expect.stringMatching(/^[0-9a-f]{64}$/),
+    });
   });
 
   it("rejects short passwords", async () => {

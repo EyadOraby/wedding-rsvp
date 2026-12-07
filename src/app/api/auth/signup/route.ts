@@ -3,6 +3,7 @@ import { signupSchema } from "@/lib/accounts";
 import { createUserSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { hashPassword } from "@/lib/password";
+import { consentFields } from "@/lib/privacy";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { parseJson } from "@/lib/validation";
 
@@ -41,7 +42,12 @@ export async function POST(request: Request) {
   }
 
   const user = await prisma.user.create({
-    data: { name, email, passwordHash: await hashPassword(password) },
+    data: {
+      name,
+      email,
+      passwordHash: await hashPassword(password),
+      ...consentFields(),
+    },
     select: { id: true },
   });
   await createUserSession(user.id);

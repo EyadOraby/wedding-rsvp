@@ -7,6 +7,7 @@ import {
   updateEventSchema,
 } from "@/lib/events/owner";
 import { parseJson } from "@/lib/validation";
+import { audit } from "@/lib/audit";
 
 type Context = { params: Promise<{ id: string }> };
 
@@ -29,6 +30,12 @@ export async function PATCH(request: Request, { params }: Context) {
       data: parsed.data,
       select: { slug: true, published: true, updatedAt: true },
     });
+    await audit({
+      actorId: auth.userId,
+      action: "update-event",
+      eventId: id,
+      fields: Object.keys(parsed.data).sort(),
+    });
     return NextResponse.json({ event });
   } catch (error) {
     if (!isUniqueViolation(error)) throw error;
@@ -47,5 +54,6 @@ export async function DELETE(_request: Request, { params }: Context) {
   if (!(await getOwnedEvent(auth.userId, id))) return notFound();
 
   await prisma.event.delete({ where: { id } });
+  await audit({ actorId: auth.userId, action: "delete-event", eventId: id });
   return NextResponse.json({ success: true });
 }

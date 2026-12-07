@@ -9,6 +9,7 @@ const prisma = vi.hoisted(() => ({
 vi.mock("@/lib/db", () => ({ prisma }));
 
 import { POST } from "../route";
+import { PRIVACY_VERSION } from "@/lib/privacy-version";
 
 const content = buildFromTemplate("wedding").content;
 
@@ -20,7 +21,14 @@ function post(body: unknown, slug = "alex-sam") {
         "Content-Type": "application/json",
         "x-forwarded-for": "192.0.2.10",
       },
-      body: typeof body === "string" ? body : JSON.stringify(body),
+      // Replies accept the privacy notice unless a test says otherwise.
+      body:
+        typeof body === "string"
+          ? body
+          : JSON.stringify({
+              privacyConsent: PRIVACY_VERSION,
+              ...(body as object),
+            }),
     }),
     { params: Promise.resolve({ slug }) },
   );
@@ -55,6 +63,23 @@ describe("POST /api/e/[slug]/rsvp", () => {
         guestCount: 2,
         answers: { q_meal: "opt_1" },
       }),
+    });
+  });
+
+  it("refuses a reply without the current privacy notice and saves nothing", async () => {
+    for (const privacyConsent of [undefined, "2000-01-01"]) {
+      const res = await post({ ...attending, privacyConsent });
+      expect(res.status).toBe(400);
+      expect(await res.json()).toMatchObject({ field: "privacyConsent" });
+    }
+    expect(prisma.reply.create).not.toHaveBeenCalled();
+  });
+
+  it("stores the accepted notice with the reply", async () => {
+    await post(attending);
+    expect(prisma.reply.create.mock.calls[0][0].data).toMatchObject({
+      consentVersion: PRIVACY_VERSION,
+      consentHash: expect.stringMatching(/^[0-9a-f]{64}$/),
     });
   });
 

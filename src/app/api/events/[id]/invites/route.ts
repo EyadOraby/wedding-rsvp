@@ -5,6 +5,7 @@ import { addInvitesSchema } from "@/lib/events/invites";
 import { getOwnedEvent } from "@/lib/events/owner";
 import { newToken } from "@/lib/events/tokens";
 import { parseJson } from "@/lib/validation";
+import { audit } from "@/lib/audit";
 
 const MAX_INVITES_PER_EVENT = 1000;
 
@@ -37,6 +38,12 @@ export async function POST(
       eventId: event.id,
       token: newToken(),
     })),
+  });
+  await audit({
+    actorId: auth.userId,
+    action: "add-invite",
+    eventId: event.id,
+    fields: [`${count} guests`],
   });
   return NextResponse.json({ added: count }, { status: 201 });
 }

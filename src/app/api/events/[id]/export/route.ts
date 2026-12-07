@@ -3,6 +3,7 @@ import { requireUserApi } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { kitchenToCsv, repliesToCsv } from "@/lib/events/csv";
 import { getOwnedEvent } from "@/lib/events/owner";
+import { audit } from "@/lib/audit";
 
 /** Downloads every reply to the event as a CSV file. */
 export async function GET(
@@ -23,6 +24,12 @@ export async function GET(
   });
   // ?view=kitchen gives the caterer only guests who are coming and their food answers.
   const kitchen = new URL(request.url).searchParams.get("view") === "kitchen";
+  await audit({
+    actorId: auth.userId,
+    action: "export",
+    eventId: event.id,
+    fields: [kitchen ? "kitchen" : "replies"],
+  });
   const csv = kitchen
     ? kitchenToCsv(event.content, replies)
     : repliesToCsv(event.content, replies);

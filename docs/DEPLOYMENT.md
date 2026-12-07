@@ -53,3 +53,18 @@ Without `RESEND_API_KEY` nothing is sent and the app works exactly the same.
 - Add a demo event with sample replies so the dashboard has something to show. `npm run db:seed` creates one locally; run it against a separate demo database rather than real data.
 - Put the live URL and a few screenshots in the README and in your portfolio.
 - A custom domain can be added in Vercel for free if you already own the domain.
+
+## Backups
+
+The **Nightly backup** workflow (`.github/workflows/backup.yml`) copies the database every night at 03:37 Cairo time, encrypts it with AES-256 and keeps it for 90 days as a workflow artifact on GitHub, separate from Neon. Every run restores its copy into an empty PostgreSQL and checks it.
+
+Turn it on once, in **Settings > Secrets and variables > Actions**:
+
+| Secret                | Value                                                                                         |
+| --------------------- | --------------------------------------------------------------------------------------------- |
+| `BACKUP_DATABASE_URL` | Neon's direct connection string (the non-pooled one, same as `POSTGRES_URL_NON_POOLING`)      |
+| `BACKUP_PASSPHRASE`   | A long password (20+ characters) kept in a password manager; without it no copy can be opened |
+
+Then **Actions > Nightly backup > Run workflow** and check the summary says "restored and checked".
+
+To restore: download the artifact, check it with `sha256sum -c`, then `gpg --decrypt rsvp-studio-<date>.dump.gpg > db.dump` and `pg_restore --no-owner --no-privileges --clean --if-exists -d "<target>" db.dump`, and delete `db.dump` afterwards.

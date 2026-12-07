@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { PRIVACY_VERSION } from "@/lib/privacy-version";
 
 type Mode = "login" | "signup";
 
@@ -117,6 +118,29 @@ export function AuthForm({ mode, next }: { mode: Mode; next: string }) {
             </p>
           )}
         </div>
+        {mode === "signup" && (
+          <label className="flex items-start gap-2 text-sm text-stone-600">
+            <input
+              type="checkbox"
+              name="privacyConsent"
+              value={PRIVACY_VERSION}
+              required
+              className="mt-0.5 h-4 w-4 accent-stone-900"
+            />
+            <span>
+              I have read and accept the{" "}
+              <a
+                href="/privacy"
+                target="_blank"
+                rel="noopener"
+                className="underline underline-offset-2 hover:text-stone-900"
+              >
+                privacy notice
+              </a>
+              .
+            </span>
+          </label>
+        )}
         {error && (
           <p role="alert" className="app-error">
             {error}

@@ -6,6 +6,7 @@ import { prisma } from "@/lib/db";
 import { verifyPassword } from "@/lib/password";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { parseJson } from "@/lib/validation";
+import { audit } from "@/lib/audit";
 
 const FIFTEEN_MINUTES = 15 * 60 * 1000;
 
@@ -56,6 +57,7 @@ export async function DELETE(request: Request) {
   }
 
   await prisma.user.delete({ where: { id: auth.userId } });
+  await audit({ actorId: auth.userId, action: "delete-account" });
   await clearUserSession();
   return NextResponse.json({ success: true });
 }

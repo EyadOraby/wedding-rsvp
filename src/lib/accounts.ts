@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PRIVACY_VERSION } from "@/lib/privacy-version";
 
 const email = z
   .string({ error: "Please enter your email" })
@@ -23,6 +24,10 @@ export const signupSchema = z.object({
   password: passwordSchema,
   /** Hidden honeypot field; people leave it empty. */
   website: z.string().max(200).optional(),
+  /** The privacy notice version the host accepted. */
+  privacyConsent: z.literal(PRIVACY_VERSION, {
+    error: "Please accept the privacy notice to continue",
+  }),
 });
 
 export const loginSchema = z.object({
