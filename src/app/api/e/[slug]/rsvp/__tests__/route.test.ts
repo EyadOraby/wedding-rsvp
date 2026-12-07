@@ -25,7 +25,10 @@ function post(body: unknown, slug = "alex-sam") {
       body:
         typeof body === "string"
           ? body
-          : JSON.stringify({ privacyConsent: PRIVACY_VERSION, ...(body as object) }),
+          : JSON.stringify({
+              privacyConsent: PRIVACY_VERSION,
+              ...(body as object),
+            }),
     }),
     { params: Promise.resolve({ slug }) },
   );

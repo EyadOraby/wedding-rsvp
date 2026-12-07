@@ -110,9 +110,12 @@ describe("guest list API", () => {
 
 describe("replying from a personal link", () => {
   const post = (body: unknown) =>
-    rsvp(json("POST", { privacyConsent: PRIVACY_VERSION, ...(body as object) }), {
-      params: Promise.resolve({ slug: "alex-sam" }),
-    });
+    rsvp(
+      json("POST", { privacyConsent: PRIVACY_VERSION, ...(body as object) }),
+      {
+        params: Promise.resolve({ slug: "alex-sam" }),
+      },
+    );
 
   beforeEach(() => {
     prisma.event.findUnique.mockResolvedValue({

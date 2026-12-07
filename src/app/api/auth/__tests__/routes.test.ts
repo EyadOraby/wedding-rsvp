@@ -68,7 +68,10 @@ describe("POST /api/auth/signup", () => {
 
   it("refuses a sign-up without the current privacy notice", async () => {
     const { privacyConsent: _accepted, ...withoutConsent } = valid;
-    for (const body of [withoutConsent, { ...valid, privacyConsent: "2000-01-01" }]) {
+    for (const body of [
+      withoutConsent,
+      { ...valid, privacyConsent: "2000-01-01" },
+    ]) {
       const res = await post(signup, body);
       expect(res.status).toBe(400);
       expect(await res.json()).toMatchObject({ field: "privacyConsent" });
