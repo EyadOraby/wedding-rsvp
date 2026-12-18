@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { signupSchema } from "@/lib/accounts";
 import { createUserSession } from "@/lib/auth";
+import { bumpStat } from "@/lib/monitoring-store";
 import { prisma } from "@/lib/db";
 import { hashPassword } from "@/lib/password";
 import { consentFields } from "@/lib/privacy";
@@ -51,5 +52,6 @@ export async function POST(request: Request) {
     select: { id: true },
   });
   await createUserSession(user.id);
+  await bumpStat({ metric: "signup", key: "" });
   return NextResponse.json({ success: true }, { status: 201 });
 }

@@ -6,6 +6,7 @@ import {
   Josefin_Sans,
   Playfair_Display,
 } from "next/font/google";
+import { SiteMonitor } from "@/components/app/SiteMonitor";
 import { APP_NAME } from "@/config/app";
 import "./globals.css";
 
@@ -61,7 +62,10 @@ export default function RootLayout({
       lang="en"
       className={`${playfair.variable} ${greatVibes.variable} ${inter.variable} ${cormorant.variable} ${josefin.variable}`}
     >
-      <body className="min-h-screen antialiased">{children}</body>
+      <body className="min-h-screen antialiased">
+        {children}
+        <SiteMonitor />
+      </body>
     </html>
   );
 }

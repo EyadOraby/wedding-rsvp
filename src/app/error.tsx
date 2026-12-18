@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
+import { reportBrowserError } from "@/components/app/SiteMonitor";
 
 export default function ErrorPage({
   error,
@@ -12,6 +13,7 @@ export default function ErrorPage({
 }) {
   useEffect(() => {
     console.error(error);
+    reportBrowserError(error, { digest: error.digest, where: "error page" });
   }, [error]);
 
   return (
