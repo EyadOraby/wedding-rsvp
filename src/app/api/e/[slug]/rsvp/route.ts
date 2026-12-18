@@ -8,6 +8,7 @@ import { guestConfirmation, hostAlert } from "@/lib/events/emails";
 import { findInvite } from "@/lib/events/invites";
 import { newToken } from "@/lib/events/tokens";
 import { isHoneypotFilled } from "@/lib/honeypot";
+import { bumpStat } from "@/lib/monitoring-store";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import {
   CONSENT_REQUIRED,
@@ -109,6 +110,7 @@ export async function POST(
       ...consentFields(),
     },
   });
+  await bumpStat({ metric: "reply_sent", key: "" });
 
   if (emailEnabled()) {
     const origin = new URL(request.url).origin;

@@ -36,6 +36,10 @@ export const PRIVACY_NOTICE: {
       text: "Encrypted connections and storage, passwords stored only as hashes, a log of who viewed, exported or changed replies, and encrypted backups.",
     },
     {
+      heading: "Visits and errors",
+      text: "To keep the site working we count how many times pages are opened and replies are sent each day, with no cookies and nothing about who you are; browsers that ask not to be tracked are not counted. When something breaks, we keep the error message and the page it happened on, with emails, numbers and tokens removed.",
+    },
+    {
       heading: "How long",
       text: "Until the host deletes the event or their account, which removes its replies with it.",
     },

@@ -101,3 +101,34 @@ model AuditEntry {
   @@index([eventId, at])
   @@index([actorId, at])
 }
+
+/// Errors from visitors' browsers and from the server, cleaned before they are stored (emails,
+/// numbers and tokens masked; query strings dropped). One row per distinct error: repeats add to
+/// the count. Read only by the operator (ADMIN_EMAILS).
+model ErrorLog {
+  id          String   @id @default(cuid())
+  fingerprint String   @unique
+  source      String
+  message     String
+  stack       String?
+  path        String?
+  digest      String?
+  place       String?
+  count       Int      @default(1)
+  firstSeen   DateTime @default(now())
+  lastSeen    DateTime @default(now())
+  resolved    Boolean  @default(false)
+
+  @@index([resolved, lastSeen])
+}
+
+/// Daily counts with no visitor data: how many times something happened on a day.
+model DailyStat {
+  slot   String @id
+  day    String
+  metric String
+  key    String @default("")
+  count  Int    @default(0)
+
+  @@index([day])
+}
